@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KreditDesk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #0ea5e9;
+    --accent-dim: rgba(14, 165, 233, 0.15);
+    --bg: #0a0a0a;
+    --surface: #161616;
+    --surface-2: #1f1f1f;
+    --border: #2a2a2a;
+    --text: #f5f5f5;
+    --text-muted: #a3a3a3;
+    --text-dim: #737373;
+  }
+
+  [data-theme="light"] {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #94a3b8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+    transition: background 0.2s, color 0.2s;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .brand {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .brand .desk { color: var(--accent); }
+
+  .theme-toggle {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.15s;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .input-group {
+    margin-bottom: 22px;
+  }
+
+  .input-group:last-child { margin-bottom: 0; }
+
+  .input-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+
+  .label-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .label-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label-value .accent { color: var(--accent); }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+    transition: transform 0.1s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .number-input {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .number-input:focus {
+    border-color: var(--accent);
+  }
+
+  .number-input::-webkit-outer-spin-button,
+  .number-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .unit-hint {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+  }
+
+  .result-row:last-child { border-bottom: none; }
+
+  .result-label {
+    font-size: 14px;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .result-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .highlight {
+    background: var(--accent-dim);
+    margin: 0 -24px 8px;
+    padding: 16px 24px;
+    border-radius: 0;
+    border-bottom: none;
+    border-top: 1px solid var(--accent-dim);
+  }
+
+  .highlight:first-child {
+    margin-top: -24px;
+    padding-top: 20px;
+  }
+
+  .highlight .result-label {
+    color: var(--text);
+    font-weight: 500;
+    font-size: 15px;
+  }
+
+  .highlight .result-value {
+    color: var(--accent);
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 8px 0;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin: 16px 0 4px;
+  }
+
+  .warning {
+    background: var(--surface-2);
+    border-left: 3px solid #f59e0b;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+
+  .footer-note {
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 480px) {
+    .input-row { grid-template-columns: 1fr; }
+    .card { padding: 20px; }
+    .highlight { margin: 0 -20px 8px; padding: 16px 20px; }
+    .highlight:first-child { margin-top: -20px; }
+  }
+</style>
+</head>
+<body data-theme="dark">
+  <div class="container">
+    <header>
+      <div class="brand">Kredit<span class="desk">DESK</span></div>
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Theme wechseln">☀</button>
+    </header>
+
+    <div class="card">
+      <div class="card-title">Eingaben</div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span class="label-text">Sollzinssatz</span>
+          <span class="label-value"><span class="accent" id="rateValue">3,50</span> %</span>
+        </div>
+        <input type="range" id="rate" min="0" max="10" step="0.05" value="3.5">
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span class="label-text">Kreditsumme</span>
+          <span class="label-value"><span class="accent" id="loanValue">300.000</span> €</span>
+        </div>
+        <input type="range" id="loan" min="0" max="500000" step="1000" value="300000">
+      </div>
+
+      <div class="input-row">
+        <div class="input-group" style="margin-bottom: 0;">
+          <div class="input-label">
+            <span class="label-text">Sollzinsbindung</span>
+          </div>
+          <input type="number" class="number-input" id="binding" min="1" max="40" step="1" value="10">
+          <div class="unit-hint">Jahre</div>
+        </div>
+
+        <div class="input-group" style="margin-bottom: 0;">
+          <div class="input-label">
+            <span class="label-text">Tilgungssatz</span>
+          </div>
+          <input type="number" class="number-input" id="repay" min="0" max="10" step="0.1" value="2.0">
+          <div class="unit-hint">% pro Jahr (anfänglich)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ergebnisse</div>
+      <div class="results-grid" id="results"></div>
+      <div id="warningContainer"></div>
+    </div>
+
+    <div class="footer-note">
+      Annuitätendarlehen mit konstanter Monatsrate.<br>
+      Annahme für Volltilgung: Sollzinssatz bleibt nach Bindungsfrist unverändert.
+    </div>
+  </div>
+
+<script>
+  const rateEl = document.getElementById('rate');
+  const loanEl = document.getElementById('loan');
+  const bindingEl = document.getElementById('binding');
+  const repayEl = document.getElementById('repay');
+  const rateValueEl = document.getElementById('rateValue');
+  const loanValueEl = document.getElementById('loanValue');
+  const resultsEl = document.getElementById('results');
+  const warningEl = document.getElementById('warningContainer');
+
+  const fmtEur = n => {
+    if (!isFinite(n)) return '∞';
+    return new Intl.NumberFormat('de-DE', {
+      style: 'currency', currency: 'EUR', maximumFractionDigits: 2
+    }).format(n);
+  };
+
+  const fmtMonths = m => {
+    if (!isFinite(m) || m <= 0) return '—';
+    const totalMonths = Math.round(m);
+    const years = Math.floor(totalMonths / 12);
+    const months = totalMonths % 12;
+    if (years === 0) return `${months} Monate`;
+    if (months === 0) return `${years} Jahre`;
+    return `${years} J. ${months} Mon.`;
+  };
+
+  const fmtPct = n => `${n.toFixed(1).replace('.', ',')} %`;
+
+  function calc() {
+    const p = parseFloat(rateEl.value);
+    const K = parseFloat(loanEl.value);
+    const nB = Math.max(1, parseInt(bindingEl.value) || 1);
+    const t = parseFloat(repayEl.value) || 0;
+
+    rateValueEl.textContent = p.toFixed(2).replace('.', ',');
+    loanValueEl.textContent = new Intl.NumberFormat('de-DE').format(K);
+
+    const annuityYearly = K * (p + t) / 100;
+    const monthlyRate = annuityYearly / 12;
+    const i = p / 100 / 12;
+
+    let totalMonths, totalInterest, totalPaid, restAfterBinding, interestBinding, repayBinding;
+    let firstInterest, firstRepay;
+
+    if (K <= 0 || monthlyRate <= 0) {
+      totalMonths = 0;
+      totalInterest = 0;
+      totalPaid = 0;
+      restAfterBinding = K;
+      interestBinding = 0;
+      repayBinding = 0;
+      firstInterest = 0;
+      firstRepay = 0;
+    } else if (p === 0) {
+      totalMonths = K / monthlyRate;
+      totalInterest = 0;
+      totalPaid = K;
+      restAfterBinding = Math.max(0, K - monthlyRate * nB * 12);
+      interestBinding = 0;
+      repayBinding = K - restAfterBinding;
+      firstInterest = 0;
+      firstRepay = monthlyRate;
+    } else {
+      const ratio = K * i / monthlyRate;
+      if (ratio >= 1) {
+        totalMonths = Infinity;
+        totalInterest = Infinity;
+        totalPaid = Infinity;
+      } else {
+        totalMonths = -Math.log(1 - ratio) / Math.log(1 + i);
+        totalPaid = monthlyRate * totalMonths;
+        totalInterest = totalPaid - K;
+      }
+
+      const m = Math.min(nB * 12, isFinite(totalMonths) ? totalMonths : nB * 12);
+      const factor = Math.pow(1 + i, m);
+      restAfterBinding = K * factor - monthlyRate * (factor - 1) / i;
+      restAfterBinding = Math.max(0, restAfterBinding);
+
+      repayBinding = K - restAfterBinding;
+      interestBinding = monthlyRate * m - repayBinding;
+
+      firstInterest = K * i;
+      firstRepay = monthlyRate - firstInterest;
+    }
+
+    const html = `
+      <div class="result-row highlight">
+        <span class="result-label">Monatliche Rate</span>
+        <span class="result-value">${fmtEur(monthlyRate)}</span>
+      </div>
+
+      <div class="section-label">Erste Rate – Aufteilung</div>
+      <div class="result-row">
+        <span class="result-label">Zinsanteil</span>
+        <span class="result-value">${fmtEur(firstInterest)}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Tilgungsanteil</span>
+        <span class="result-value">${fmtEur(firstRepay)}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Jahresannuität</span>
+        <span class="result-value">${fmtEur(annuityYearly)}</span>
+      </div>
+
+      <div class="section-label">Nach Sollzinsbindung (${nB} J.)</div>
+      <div class="result-row">
+        <span class="result-label">Restschuld</span>
+        <span class="result-value">${fmtEur(restAfterBinding)}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Gezahlte Zinsen</span>
+        <span class="result-value">${fmtEur(interestBinding)}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Geleistete Tilgung</span>
+        <span class="result-value">${fmtEur(repayBinding)}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Tilgungsquote</span>
+        <span class="result-value">${K > 0 ? fmtPct(repayBinding / K * 100) : '—'}</span>
+      </div>
+
+      <div class="section-label">Volltilgung (gleichbleibender Zins)</div>
+      <div class="result-row">
+        <span class="result-label">Gesamtlaufzeit</span>
+        <span class="result-value">${fmtMonths(totalMonths)}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Gesamt gezahlte Zinsen</span>
+        <span class="result-value">${fmtEur(totalInterest)}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Gesamtkosten (Kredit + Zinsen)</span>
+        <span class="result-value">${fmtEur(totalPaid)}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Zinslast vs. Kreditsumme</span>
+        <span class="result-value">${K > 0 && isFinite(totalInterest) ? fmtPct(totalInterest / K * 100) : '—'}</span>
+      </div>
+    `;
+
+    resultsEl.innerHTML = html;
+
+    if (K > 0 && (t <= 0 || (p > 0 && K * i >= monthlyRate))) {
+      warningEl.innerHTML = `<div class="warning">⚠ Mit dieser Tilgung wird der Kredit nie vollständig zurückgezahlt – der Tilgungsanteil deckt nicht einmal die Zinsen. Tilgungssatz erhöhen.</div>`;
+    } else {
+      warningEl.innerHTML = '';
+    }
+  }
+
+  function toggleTheme() {
+    const body = document.body;
+    const current = body.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    body.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀' : '🌙';
+  }
+
+  [rateEl, loanEl, bindingEl, repayEl].forEach(el => {
+    el.addEventListener('input', calc);
+  });
+
+  calc();
+</script>
+</body>
+</html>
